@@ -1,0 +1,7 @@
+gymnasium==1.2.2
+minigrid==3.0.0
+stable-baselines3==2.7.1
+sb3-contrib==2.7.1
+networkx==3.6.1
+pyarrow==22.0.0
+Pillow>=10

@@ -1,0 +1,57 @@
+# Fruit-fly connectome wiring for MiniGrid
+
+This project compares recurrent PPO agents on partially observed DoorKey. The three policies use a GRU, a directed MaleCNS central-complex subgraph, or a directed rewire that preserves each neuron's incoming and outgoing degrees. The observation encoder and policy/value head designs are shared across experiments. The comparisons match hidden width (128 units). See each run's configuration for its parameter count.
+
+[Checkpoint results, learning curves, and rollout](checkpoint/README.md)
+
+## Run the pilot
+
+Use Python 3.11. The runs use CPU by default. Pass `--device cuda` on a machine with CUDA-capable PyTorch.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python -m fly_doorkey.experiment random --output runs/random
+python -m fly_doorkey.experiment train --output runs/gru-sparse
+python -m fly_doorkey.experiment train --output runs/gru-novelty --novelty 0.02
+for pilot in gru-sparse gru-novelty; do
+  python -m fly_doorkey.experiment evaluate --policy "runs/$pilot/policy.zip" \
+    --sample --output "runs/$pilot/sampled"
+done
+
+for agent in gru fly rewire; do
+  graph_args=()
+  if [ "$agent" != gru ]; then
+    graph_args=(--graph graphs/malecns-cx128.json)
+  fi
+  python -m fly_doorkey.experiment train --agent "$agent" "${graph_args[@]}" \
+    --output "runs/$agent-milestones" --steps 131072 --eval-every 16384 \
+    --novelty 0.02 --key-bonus 0.1 --door-bonus 0.2
+done
+```
+
+DoorKey-5x5 observations encode the agent's local tiles and orientation. PPO learns from rollouts while tracking recurrent state across steps and resetting it at episode boundaries. The masked cores use a trainable weight for each directed edge in each of the policy and value networks. The synapse count selects edges, and each permitted weight is learned.
+
+The optional novelty bonus pays once for each newly entered cell per episode after reset. The environment uses the true cell coordinates to compute this reward. The agent receives its usual local observation and the reward signal. Key pickup and door opening can also pay one-time bonuses. Evaluate with all bonuses off. Greedy validation uses the same 32 layout seeds (1000000 through 1000031) for all pilots. Training seeds start from 0 by default. Reserve a separate seed set for the final evaluation.
+
+A run writes a per-environment training monitor CSV, validation metrics and action traces, a saved policy, and a full-grid demonstration GIF. The GIF shows the environment from an observer's view.
+The `runs/` directory is local experiment output. The checkpoint folder keeps a compact snapshot of the pilot results in Git.
+
+## Rebuild the graph
+
+The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.
+
+```sh
+mkdir -p data
+bucket=https://storage.googleapis.com/flyem-male-cns/v1.0/connectome-data/flat-connectome
+curl -fLsS "$bucket/body-annotations-male-cns-v1.0-minconf-0.5.feather" -o data/annotations.feather
+curl -fLsS -r 0-61573503 "$bucket/connectome-weights-male-cns-v1.0-minconf-0.5.feather" -o data/weights-prefix.feather
+python -m fly_doorkey.graph --weights data/weights-prefix.feather --sorted-prefix --output data/rebuilt.json
+cmp data/rebuilt.json graphs/malecns-cx128.json
+```
+
+The byte range ends at the first Arrow batch containing a weight below five synapses in the release's descending weight stream. The extractor checks the ordering through that batch. To scan the entire Feather table, download it as `data/weights.feather` and omit `--sorted-prefix`.
+
+MaleCNS v1.0 data are attributed to Berg et al., FlyEM at HHMI Janelia Research Campus, University of Cambridge, MRC Laboratory of Molecular Biology, and Google Research. The data are distributed under CC BY 4.0. [Dataset](https://male-cns.janelia.org/download/) · [Paper](https://doi.org/10.1016/j.cell.2026.08.015)
