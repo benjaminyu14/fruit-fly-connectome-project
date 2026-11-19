@@ -39,6 +39,18 @@ The optional novelty bonus pays once for each newly entered cell per episode aft
 A run writes a per-environment training monitor CSV, validation metrics and action traces, a saved policy, and a full-grid demonstration GIF. The GIF shows the environment from an observer's view.
 The `runs/` directory is local experiment output. The checkpoint folder keeps a compact snapshot of the pilot results in Git.
 
+## Run the five-seed replication
+
+The [replication protocol](study/protocol.md) fixes the training seeds, reward conditions, validation metrics, and held-out layouts. From the same Python environment, run:
+
+```sh
+python -m fly_doorkey.study train --jobs 6
+python -m fly_doorkey.study evaluate --jobs 6
+python -m fly_doorkey.study_report --output study/rebuilt-results
+```
+
+The runner writes configs, graph manifests, raw action traces, policy checkpoints, and process logs under `runs/replication/`. Use `--root` consistently across the three commands to start a separate replication. The first held-out evaluation records hashes of the final checkpoints.
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.
