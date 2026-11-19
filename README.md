@@ -2,7 +2,7 @@
 
 This project compares recurrent PPO agents on partially observed DoorKey. The three policies use a GRU, a directed MaleCNS central-complex subgraph, or a directed rewire that preserves each neuron's incoming and outgoing degrees. The observation encoder and policy/value head designs are shared across experiments. The comparisons match hidden width (128 units). See each run's configuration for its parameter count.
 
-[Checkpoint results, learning curves, and rollout](checkpoint/README.md)
+[Five-seed replication results](study/results/README.md) · [Pilot checkpoint and rollout](checkpoint/README.md)
 
 ## Run the pilot
 
