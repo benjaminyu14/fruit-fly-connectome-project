@@ -87,6 +87,8 @@ The runner saves the new training and evaluation logs under `runs/second-subgrap
 
 ## Cross rewires with training seeds
 
+[Crossed-rewire results and report-ready methods](study/crossed-rewires/results/README.md)
+
 The [crossed-rewire protocol](study/crossed-rewires/protocol.md) trains each of three fixed rewires per graph family under all five training seeds. It reuses compatible archived runs, trains the missing combinations, and retests all final policies on the same fresh 6×6 layouts.
 
 ```sh

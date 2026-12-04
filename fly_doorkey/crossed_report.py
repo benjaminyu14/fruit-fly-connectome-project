@@ -17,7 +17,7 @@ from .crossed_study import (
 )
 from .direct_report import counts, read_held_out, read_training_run
 from .direct_study import final_policy_hashes
-from .study import SEEDS
+from .study import CHECKPOINTS, SEEDS, VALIDATION_EPISODES
 from .study_report import describe, read_json, save_table
 from .subgraph_study import WIDTH
 
@@ -77,15 +77,21 @@ def read_results(root, targets):
 
 
 def validation_comparisons(per_run):
-    scores = {(r["family"], r["swap_seed"], r["training_seed"]): r["mean_validation"]
-              for r in per_run}
+    episodes = len(CHECKPOINTS) * VALIDATION_EPISODES
+    totals = {(r["family"], r["swap_seed"], r["training_seed"]):
+              round(r["mean_validation"] * episodes) for r in per_run}
+    scores = {key: total / episodes for key, total in totals.items()}
     paired, graph_summary = [], []
     for family in FAMILIES:
         for seed in SEEDS:
-            rewire_mean = mean(scores[family, swap, seed] for swap in SWAPS)
-            fly_score = scores[family, None, seed]
-            paired.append({"family": family, "training_seed": seed, "fly_score": fly_score,
-                           "rewire_mean": rewire_mean, "fly_minus_rewire_mean": fly_score - rewire_mean})
+            rewire_total = sum(totals[family, swap, seed] for swap in SWAPS)
+            fly_total = totals[family, None, seed]
+            paired.append({
+                "family": family, "training_seed": seed, "fly_score": fly_total / episodes,
+                "rewire_mean": rewire_total / (episodes * len(SWAPS)),
+                "fly_minus_rewire_mean": (len(SWAPS) * fly_total - rewire_total)
+                                         / (episodes * len(SWAPS)),
+            })
         for swap in (None, *SWAPS):
             values = [scores[family, swap, seed] for seed in SEEDS]
             graph_summary.append({"family": family, "swap_seed": swap, **describe(values)})
@@ -156,6 +162,7 @@ def main():
             "mean_rewire_validation": mean(seed_means),
             "paired_gap": describe(gaps),
             "fly_wins_by_training_seed": sum(gap > 0 for gap in gaps),
+            "ties_by_training_seed": sum(gap == 0 for gap in gaps),
             "rewire_graph_mean_range": [min(graph_means), max(graph_means)],
             "rewire_training_seed_mean_range": [min(seed_means), max(seed_means)],
             "held_out": totals,

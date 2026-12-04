@@ -1,0 +1,66 @@
+{
+  "cx": {
+    "mean_fly_validation": 0.3770833333333333,
+    "mean_rewire_validation": 0.40347222222222223,
+    "paired_gap": {
+      "mean": -0.026388888888888885,
+      "sample_sd": 0.11705675433857962
+    },
+    "fly_wins_by_training_seed": 1,
+    "ties_by_training_seed": 1,
+    "rewire_graph_mean_range": [
+      0.375,
+      0.45833333333333337
+    ],
+    "rewire_training_seed_mean_range": [
+      0.3298611111111111,
+      0.4826388888888889
+    ],
+    "held_out": {
+      "fly": {
+        "success": 318,
+        "episodes": 320,
+        "picked_up_key": 318,
+        "opened_door": 318
+      },
+      "rewire": {
+        "success": 922,
+        "episodes": 960,
+        "picked_up_key": 923,
+        "opened_door": 922
+      }
+    }
+  },
+  "mb": {
+    "mean_fly_validation": 0.3548611111111111,
+    "mean_rewire_validation": 0.38564814814814813,
+    "paired_gap": {
+      "mean": -0.030787037037037036,
+      "sample_sd": 0.1412430690422335
+    },
+    "fly_wins_by_training_seed": 3,
+    "ties_by_training_seed": 0,
+    "rewire_graph_mean_range": [
+      0.3673611111111111,
+      0.4
+    ],
+    "rewire_training_seed_mean_range": [
+      0.33912037037037035,
+      0.42939814814814814
+    ],
+    "held_out": {
+      "fly": {
+        "success": 313,
+        "episodes": 320,
+        "picked_up_key": 317,
+        "opened_door": 313
+      },
+      "rewire": {
+        "success": 934,
+        "episodes": 960,
+        "picked_up_key": 934,
+        "opened_door": 934
+      }
+    }
+  }
+}
