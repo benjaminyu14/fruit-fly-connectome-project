@@ -1,0 +1,190 @@
+{
+  "mean_validation": {
+    "128/fly": {
+      "mean": 0.28125,
+      "sample_sd": 0.19693959600676714
+    },
+    "128/rewire": {
+      "mean": 0.4166666666666667,
+      "sample_sd": 0.12356916423107114
+    },
+    "128/gru": {
+      "mean": 0.3090277777777778,
+      "sample_sd": 0.0855816496101822
+    },
+    "256/fly": {
+      "mean": 0.3770833333333333,
+      "sample_sd": 0.10843678287200165
+    },
+    "256/rewire": {
+      "mean": 0.4111111111111111,
+      "sample_sd": 0.141609635851694
+    },
+    "256/gru": {
+      "mean": 0.23055555555555554,
+      "sample_sd": 0.061508336532237334
+    }
+  },
+  "held_out": {
+    "direct/128/fly": {
+      "picked_up_key": {
+        "mean": 0.80625,
+        "sample_sd": 0.4159890323073434
+      },
+      "opened_door": {
+        "mean": 0.80625,
+        "sample_sd": 0.4159890323073434
+      },
+      "success": {
+        "mean": 0.80625,
+        "sample_sd": 0.4159890323073434
+      }
+    },
+    "direct/128/rewire": {
+      "picked_up_key": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      },
+      "opened_door": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      },
+      "success": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      }
+    },
+    "direct/128/gru": {
+      "picked_up_key": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      },
+      "opened_door": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      },
+      "success": {
+        "mean": 0.996875,
+        "sample_sd": 0.006987712429686843
+      }
+    },
+    "direct/256/fly": {
+      "picked_up_key": {
+        "mean": 0.99375,
+        "sample_sd": 0.013975424859373685
+      },
+      "opened_door": {
+        "mean": 0.99375,
+        "sample_sd": 0.013975424859373685
+      },
+      "success": {
+        "mean": 0.99375,
+        "sample_sd": 0.013975424859373685
+      }
+    },
+    "direct/256/rewire": {
+      "picked_up_key": {
+        "mean": 0.978125,
+        "sample_sd": 0.02614562582918986
+      },
+      "opened_door": {
+        "mean": 0.978125,
+        "sample_sd": 0.02614562582918986
+      },
+      "success": {
+        "mean": 0.978125,
+        "sample_sd": 0.02614562582918986
+      }
+    },
+    "direct/256/gru": {
+      "picked_up_key": {
+        "mean": 0.990625,
+        "sample_sd": 0.013975424859373685
+      },
+      "opened_door": {
+        "mean": 0.990625,
+        "sample_sd": 0.013975424859373685
+      },
+      "success": {
+        "mean": 0.990625,
+        "sample_sd": 0.013975424859373685
+      }
+    },
+    "transfer/128/fly": {
+      "picked_up_key": {
+        "mean": 0.853125,
+        "sample_sd": 0.05698307040253272
+      },
+      "opened_door": {
+        "mean": 0.746875,
+        "sample_sd": 0.09070578296062495
+      },
+      "success": {
+        "mean": 0.490625,
+        "sample_sd": 0.29139682457947275
+      }
+    },
+    "transfer/128/rewire": {
+      "picked_up_key": {
+        "mean": 0.853125,
+        "sample_sd": 0.10970931050963724
+      },
+      "opened_door": {
+        "mean": 0.65625,
+        "sample_sd": 0.11535018015807344
+      },
+      "success": {
+        "mean": 0.546875,
+        "sample_sd": 0.2647042866577721
+      }
+    },
+    "transfer/128/gru": {
+      "picked_up_key": {
+        "mean": 0.80625,
+        "sample_sd": 0.05367363761661771
+      },
+      "opened_door": {
+        "mean": 0.58125,
+        "sample_sd": 0.020372507516258277
+      },
+      "success": {
+        "mean": 0.34375,
+        "sample_sd": 0.06051536478449089
+      }
+    }
+  },
+  "paired_validation_differences": {
+    "fly minus rewire, 128 units": {
+      "mean": -0.13541666666666669,
+      "sample_sd": 0.24824567726521282
+    },
+    "fly minus gru, 128 units": {
+      "mean": -0.02777777777777777,
+      "sample_sd": 0.18709769082084854
+    },
+    "fly minus rewire, 256 units": {
+      "mean": -0.03402777777777778,
+      "sample_sd": 0.22802482791367637
+    },
+    "fly minus gru, 256 units": {
+      "mean": 0.14652777777777776,
+      "sample_sd": 0.10210340883476424
+    },
+    "256 minus 128, fly": {
+      "mean": 0.09583333333333331,
+      "sample_sd": 0.20410347189025063
+    },
+    "256 minus 128, rewire": {
+      "mean": -0.00555555555555558,
+      "sample_sd": 0.07719742557515824
+    },
+    "256 minus 128, gru": {
+      "mean": -0.07847222222222221,
+      "sample_sd": 0.1344247862120232
+    },
+    "change in fly versus rewire gap at 256": {
+      "mean": 0.10138888888888889,
+      "sample_sd": 0.23212526218763657
+    }
+  }
+}

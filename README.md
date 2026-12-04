@@ -53,6 +53,8 @@ The runner writes configs, graph manifests, raw action traces, policy checkpoint
 
 ## Train directly on 6×6
 
+See the [direct-training results](study/direct-6x6/results/README.md) for both widths.
+
 The [direct-training protocol](study/direct-6x6/protocol.md) runs the three architectures at 128 and 256 recurrent units. It compares the final policies with the earlier 5×5-trained policies on the same fresh 6×6 test seeds.
 
 ```sh
