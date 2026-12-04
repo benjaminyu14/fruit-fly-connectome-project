@@ -51,14 +51,18 @@ def prepare_graphs(root):
         prepare_rewires(directory, graph_path)
 
 
-def train(root, width, agent, seed, graph_path=None):
-    args = [
+def training_args(width, agent, seed):
+    return [
         "train", "--env", ENV, "--agent", agent, "--seed", str(seed), "--steps", str(BUDGET),
         "--eval-every", str(INTERVAL), "--episodes", str(VALIDATION_EPISODES),
         "--validation-seed-start", str(VALIDATION_START), "--device", "cpu",
         "--novelty", "0.02", "--key-bonus", "0.10", "--door-bonus", "0.20",
         "--hidden-size", str(width),
     ]
+
+
+def train(root, width, agent, seed, graph_path=None):
+    args = training_args(width, agent, seed)
     if agent == "fly":
         args += ["--graph", str(graph_path or GRAPHS[width])]
     if agent == "rewire":

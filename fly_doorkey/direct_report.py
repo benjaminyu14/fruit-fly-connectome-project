@@ -28,51 +28,69 @@ def counts(rows):
     return {key: sum(row[key] for row in rows) for key in MILESTONES} | {"episodes": len(rows)}
 
 
+def read_training_run(directory, width, agent, seed, expected_graph=None):
+    config = read_json(directory / "config.json")
+    expected = {
+        "env": ENV, "agent": agent, "seed": seed, "steps": BUDGET,
+        "eval_every": INTERVAL, "episodes": VALIDATION_EPISODES,
+        "validation_first_seed": VALIDATION_START, "resolved_hidden_size": width,
+        "device": "cpu", "novelty": 0.02, "key_bonus": 0.10, "door_bonus": 0.20,
+    }
+    if any(config.get(key) != value for key, value in expected.items()):
+        raise ValueError(f"Training config differs from protocol at {directory}")
+    graph_data = {}
+    if expected_graph is not None:
+        actual_graph = read_json(directory / "graph.json")
+        if actual_graph != read_json(expected_graph):
+            raise ValueError(f"Training graph differs from scheduled graph at {directory}")
+        if agent == "rewire":
+            graph_data = actual_graph
+
+    identity = {"width": width, "agent": agent, "seed": seed}
+    series, validation = [], []
+    with (directory / "validation.csv").open() as stream:
+        for step, logged in zip(CHECKPOINTS, csv.DictReader(stream), strict=True):
+            episodes = read_episodes(directory / f"validation-{step}.json",
+                                     VALIDATION_START, VALIDATION_EPISODES)
+            totals = counts(episodes)
+            if int(logged["steps"]) != step or any(
+                float(logged[key]) != totals[key] / totals["episodes"] for key in MILESTONES
+            ):
+                raise ValueError(f"Validation log and episode traces disagree at {directory}")
+            series.append(totals["success"] / totals["episodes"])
+            validation.append(identity | {"steps": step} | totals)
+
+    return identity | {
+        "mean_validation": mean(series), "final_validation": series[-1],
+        "first_checkpoint_90pct": next((step for step, value in zip(CHECKPOINTS, series)
+                                        if value >= 0.9), None),
+        "parameters": config["parameters"], "rewire_seed": graph_data.get("rewire_seed"),
+        "rewire_sha256": graph_data.get("rewire_sha256"),
+        "shared_fly_edges": graph_data.get("shared_edges"),
+    }, validation
+
+
 def training_results(root, graphs=GRAPHS, agents=MAIN_AGENTS):
     per_run, validation = [], []
     for width, agent, seed in cells(graphs, agents):
         directory = direct_dir(root, width, agent, seed)
-        config = read_json(directory / "config.json")
-        expected = {
-            "env": ENV, "agent": agent, "seed": seed, "steps": BUDGET,
-            "eval_every": INTERVAL, "episodes": VALIDATION_EPISODES,
-            "validation_first_seed": VALIDATION_START, "resolved_hidden_size": width,
-            "device": "cpu", "novelty": 0.02, "key_bonus": 0.10, "door_bonus": 0.20,
-        }
-        if any(config.get(key) != value for key, value in expected.items()):
-            raise ValueError(f"Training config differs from protocol at {directory}")
-        graph_data = {}
+        expected_graph = graphs[width] if agent == "fly" else None
         if agent == "rewire":
             swap_seed = SWAP_SEEDS[SEEDS.index(seed)]
-            graph_data = read_json(directory / "graph.json")
-            if graph_data != read_json(root / str(width) / f"rewire-{swap_seed}.json"):
-                raise ValueError(f"Training rewire differs from scheduled graph at {directory}")
-        if agent == "fly" and read_json(directory / "graph.json") != read_json(graphs[width]):
-            raise ValueError(f"Training graph differs from fixed fly graph at {directory}")
-
-        identity = {"width": width, "agent": agent, "seed": seed}
-        series = []
-        with (directory / "validation.csv").open() as stream:
-            for step, logged in zip(CHECKPOINTS, csv.DictReader(stream), strict=True):
-                episodes = read_episodes(directory / f"validation-{step}.json",
-                                         VALIDATION_START, VALIDATION_EPISODES)
-                totals = counts(episodes)
-                if int(logged["steps"]) != step or any(
-                    float(logged[key]) != totals[key] / totals["episodes"] for key in MILESTONES
-                ):
-                    raise ValueError(f"Validation log and episode traces disagree at {directory}")
-                series.append(totals["success"] / totals["episodes"])
-                validation.append(identity | {"steps": step} | totals)
-
-        per_run.append(identity | {
-            "mean_validation": mean(series), "final_validation": series[-1],
-            "first_checkpoint_90pct": next((step for step, value in zip(CHECKPOINTS, series)
-                                            if value >= 0.9), None),
-            "parameters": config["parameters"], "rewire_seed": graph_data.get("rewire_seed"),
-            "rewire_sha256": graph_data.get("rewire_sha256"),
-            "shared_fly_edges": graph_data.get("shared_edges"),
-        })
+            expected_graph = root / str(width) / f"rewire-{swap_seed}.json"
+        result, rows = read_training_run(directory, width, agent, seed, expected_graph)
+        per_run.append(result)
+        validation.extend(rows)
     return per_run, validation
+
+
+def read_held_out(source, output, test_start):
+    config = read_json(output / "config.json")
+    if (config["env"] != ENV or config["sample"] or config["seed_start"] != test_start
+            or config["episodes"] != HELD_OUT_EPISODES
+            or Path(config["policy"]).parts[-2:] != (source.name, "policy.zip")):
+        raise ValueError(f"Unexpected test settings at {output}")
+    return read_episodes(output / "episodes.json", test_start, HELD_OUT_EPISODES)
 
 
 def held_out_results(targets, test_start=TEST_START):
@@ -80,12 +98,7 @@ def held_out_results(targets, test_start=TEST_START):
     for key, source, output in targets:
         training, width, run = key.split("/")
         agent, seed = run.split("-")
-        config = read_json(output / "config.json")
-        if (config["env"] != ENV or config["sample"] or config["seed_start"] != test_start
-                or config["episodes"] != HELD_OUT_EPISODES
-                or Path(config["policy"]).parts[-2:] != (source.name, "policy.zip")):
-            raise ValueError(f"Unexpected test settings at {output}")
-        episodes = read_episodes(output / "episodes.json", test_start, HELD_OUT_EPISODES)
+        episodes = read_held_out(source, output, test_start)
         identity = {"training": training, "width": int(width), "agent": agent, "seed": int(seed)}
         counts_table.append(identity | counts(episodes))
         episode_table.extend(

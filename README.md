@@ -85,6 +85,18 @@ cmp data/mb-rebuilt.json graphs/malecns-mb256.json
 
 The runner saves the new training and evaluation logs under `runs/second-subgraph/`. See the [second-subgraph results](study/second-subgraph/results/README.md).
 
+## Cross rewires with training seeds
+
+The [crossed-rewire protocol](study/crossed-rewires/protocol.md) trains each of three fixed rewires per graph family under all five training seeds. It reuses compatible archived runs, trains the missing combinations, and retests all final policies on the same fresh 6×6 layouts.
+
+```sh
+python -m fly_doorkey.crossed_study train --jobs 8
+python -m fly_doorkey.crossed_study evaluate --jobs 8
+python -m fly_doorkey.crossed_report --output study/crossed-rewires/rebuilt-results
+```
+
+The runner uses the earlier graphs and frozen policies in `runs/direct-6x6/` and `runs/second-subgraph/` and writes the new runs under `runs/crossed-rewires/`.
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.
