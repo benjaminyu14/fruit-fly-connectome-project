@@ -83,6 +83,8 @@ python -m fly_doorkey.graph --size 256 --sorted-prefix --weights data/weights-pr
 cmp data/mb-rebuilt.json graphs/malecns-mb256.json
 ```
 
+The runner saves the new training and evaluation logs under `runs/second-subgraph/`. See the [second-subgraph results](study/second-subgraph/results/README.md).
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.

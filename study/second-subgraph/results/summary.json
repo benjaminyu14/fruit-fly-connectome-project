@@ -1,0 +1,60 @@
+{
+  "mean_validation": {
+    "Mushroom-body mask": {
+      "mean": 0.3548611111111111,
+      "sample_sd": 0.15197468848909684
+    },
+    "Mushroom-body rewire": {
+      "mean": 0.33819444444444446,
+      "sample_sd": 0.0748986583843648
+    },
+    "Central-complex mask": {
+      "mean": 0.3770833333333333,
+      "sample_sd": 0.10843678287200165
+    },
+    "Central-complex rewire": {
+      "mean": 0.4111111111111111,
+      "sample_sd": 0.141609635851694
+    },
+    "GRU": {
+      "mean": 0.23055555555555554,
+      "sample_sd": 0.061508336532237334
+    }
+  },
+  "held_out_success": {
+    "Mushroom-body mask": {
+      "mean": 0.98125,
+      "sample_sd": 0.025674494883054663
+    },
+    "Mushroom-body rewire": {
+      "mean": 0.996875,
+      "sample_sd": 0.006987712429686843
+    },
+    "Central-complex mask": {
+      "mean": 0.990625,
+      "sample_sd": 0.013975424859373685
+    },
+    "Central-complex rewire": {
+      "mean": 0.98125,
+      "sample_sd": 0.04192627457812106
+    },
+    "GRU": {
+      "mean": 0.990625,
+      "sample_sd": 0.02096313728906053
+    }
+  },
+  "paired_validation_gaps": {
+    "mb_minus_own_rewire": {
+      "mean": 0.016666666666666663,
+      "sample_sd": 0.13861518169262346
+    },
+    "cx_minus_own_rewire": {
+      "mean": -0.03402777777777778,
+      "sample_sd": 0.22802482791367637
+    },
+    "difference_between_gaps": {
+      "mean": 0.050694444444444445,
+      "sample_sd": 0.24386769080237738
+    }
+  }
+}
