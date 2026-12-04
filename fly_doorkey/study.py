@@ -32,8 +32,8 @@ def run_dir(root, condition, seed):
     return root / f"{condition}-{seed}"
 
 
-def prepare_rewires(root):
-    manifest = json.loads(GRAPH.read_text())
+def prepare_rewires(root, graph_path=GRAPH):
+    manifest = json.loads(graph_path.read_text())
     graph = nx.DiGraph()
     graph.add_nodes_from(range(len(manifest["neuron_ids"])))
     graph.add_edges_from(manifest["fly_edges"])

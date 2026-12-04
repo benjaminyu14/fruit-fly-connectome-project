@@ -51,6 +51,18 @@ python -m fly_doorkey.study_report --output study/rebuilt-results
 
 The runner writes configs, graph manifests, raw action traces, policy checkpoints, and process logs under `runs/replication/`. Use `--root` consistently across the three commands to start a separate replication. The first held-out evaluation records hashes of the final checkpoints.
 
+## Train directly on 6×6
+
+The [direct-training protocol](study/direct-6x6/protocol.md) runs the three architectures at 128 and 256 recurrent units. It compares the final policies with the earlier 5×5-trained policies on the same fresh 6×6 test seeds.
+
+```sh
+python -m fly_doorkey.direct_study train --jobs 8
+python -m fly_doorkey.direct_study evaluate --jobs 8
+python -m fly_doorkey.direct_report --output study/direct-6x6/rebuilt-results
+```
+
+The evaluation phase uses the original 5×5 policies under `runs/replication/`. Run the earlier replication first if those policies are missing. This study saves its raw logs, policies, and evaluation traces under `runs/direct-6x6/`.
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.

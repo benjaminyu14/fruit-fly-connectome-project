@@ -51,17 +51,18 @@ def validate(env, episodes, model=None, seed_start=VALIDATION_START, determinist
 
 
 class Metrics(BaseCallback):
-    def __init__(self, env, output, episodes, every):
+    def __init__(self, env, output, episodes, every, seed_start):
         super().__init__()
         self.env, self.output = env, output
         self.episodes, self.every = episodes, every
+        self.seed_start = seed_start
         self.last_step = -1
 
     def record(self):
         step = self.num_timesteps
         if step == self.last_step:
             return
-        rows = validate(self.env, self.episodes, self.model)
+        rows = validate(self.env, self.episodes, self.model, self.seed_start)
         metrics = {"steps": step}
         for name in (*MILESTONES, "task_return", "length"):
             metrics[name] = float(np.mean([row[name] for row in rows]))
@@ -152,10 +153,12 @@ def train(args):
         config = vars(args) | {
             "resolved_hidden_size": hidden_size,
             "parameters": sum(p.numel() for p in model.policy.parameters()),
-            "validation_first_seed": VALIDATION_START,
+            "validation_first_seed": args.validation_seed_start,
         }
         (args.output / "config.json").write_text(json.dumps(config, default=str, indent=2))
-        metrics = Metrics(validation, args.output, args.episodes, args.eval_every)
+        metrics = Metrics(
+            validation, args.output, args.episodes, args.eval_every, args.validation_seed_start
+        )
         model.learn(total_timesteps=args.steps, callback=metrics)
         model.save(args.output / "policy")
         rows = json.loads((args.output / f"validation-{metrics.last_step}.json").read_text())
@@ -179,6 +182,7 @@ def main():
     training.add_argument("--seed", type=int, default=0)
     training.add_argument("--steps", type=int, default=65536)
     training.add_argument("--eval-every", type=int, default=8192)
+    training.add_argument("--validation-seed-start", type=int, default=VALIDATION_START)
     training.add_argument("--hidden-size", type=int)
     training.add_argument("--device", default="cpu")
     for bonus in ("novelty", "key-bonus", "door-bonus"):
