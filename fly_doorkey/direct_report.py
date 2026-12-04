@@ -28,9 +28,9 @@ def counts(rows):
     return {key: sum(row[key] for row in rows) for key in MILESTONES} | {"episodes": len(rows)}
 
 
-def training_results(root):
+def training_results(root, graphs=GRAPHS, agents=MAIN_AGENTS):
     per_run, validation = [], []
-    for width, agent, seed in cells():
+    for width, agent, seed in cells(graphs, agents):
         directory = direct_dir(root, width, agent, seed)
         config = read_json(directory / "config.json")
         expected = {
@@ -47,7 +47,7 @@ def training_results(root):
             graph_data = read_json(directory / "graph.json")
             if graph_data != read_json(root / str(width) / f"rewire-{swap_seed}.json"):
                 raise ValueError(f"Training rewire differs from scheduled graph at {directory}")
-        if agent == "fly" and read_json(directory / "graph.json") != read_json(GRAPHS[width]):
+        if agent == "fly" and read_json(directory / "graph.json") != read_json(graphs[width]):
             raise ValueError(f"Training graph differs from fixed fly graph at {directory}")
 
         identity = {"width": width, "agent": agent, "seed": seed}
@@ -75,17 +75,17 @@ def training_results(root):
     return per_run, validation
 
 
-def held_out_results(root, targets):
+def held_out_results(targets, test_start=TEST_START):
     counts_table, episode_table = [], []
     for key, source, output in targets:
         training, width, run = key.split("/")
         agent, seed = run.split("-")
         config = read_json(output / "config.json")
-        if (config["env"] != ENV or config["sample"] or config["seed_start"] != TEST_START
+        if (config["env"] != ENV or config["sample"] or config["seed_start"] != test_start
                 or config["episodes"] != HELD_OUT_EPISODES
                 or Path(config["policy"]).parts[-2:] != (source.name, "policy.zip")):
             raise ValueError(f"Unexpected test settings at {output}")
-        episodes = read_episodes(output / "episodes.json", TEST_START, HELD_OUT_EPISODES)
+        episodes = read_episodes(output / "episodes.json", test_start, HELD_OUT_EPISODES)
         identity = {"training": training, "width": int(width), "agent": agent, "seed": int(seed)}
         counts_table.append(identity | counts(episodes))
         episode_table.extend(
@@ -175,7 +175,7 @@ def main():
         raise ValueError("Transfer policies differ from the earlier 5×5 study")
 
     runs, validation = training_results(root)
-    held_out, episodes = held_out_results(root, targets)
+    held_out, episodes = held_out_results(targets)
     paired = pair_differences(runs)
     summary = {
         "mean_validation": {

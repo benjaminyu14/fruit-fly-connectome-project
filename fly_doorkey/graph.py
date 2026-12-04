@@ -1,4 +1,4 @@
-"""Extract a recurrent central-complex subgraph from the MaleCNS v1.0 release."""
+"""Extract a recurrent subgraph from annotated MaleCNS v1.0 neurons."""
 
 import argparse
 import json
@@ -27,10 +27,11 @@ def weight_batches(path, sorted_prefix):
             yield (reader.get_batch(i) for i in range(reader.num_record_batches))
 
 
-def read_graph(annotations, weights, min_weight, sorted_prefix=False):
+def read_graph(annotations, weights, min_weight, sorted_prefix=False, neuron_classes=("CX",)):
     annotations = feather.read_table(annotations, columns=["bodyId", "class", "status"])
     annotated = annotations.filter(
-        pc.and_(pc.equal(annotations["class"], "CX"), pc.equal(annotations["status"], "Traced"))
+        pc.and_(pc.is_in(annotations["class"], pa.array(neuron_classes)),
+                pc.equal(annotations["status"], "Traced"))
     )
     node_ids = annotated["bodyId"].combine_chunks()
     graph = nx.DiGraph()
@@ -107,13 +108,16 @@ def main():
     parser.add_argument("--size", type=int, default=128)
     parser.add_argument("--min-weight", type=int, default=5)
     parser.add_argument("--rewire-seed", type=int, default=0)
+    parser.add_argument("--neuron-class", action="append", dest="neuron_classes",
+                        help="Include this annotation class. Repeat to include more classes.")
     parser.add_argument("--sorted-prefix", action="store_true",
                         help="Use the official weight file prefix through the threshold boundary")
     args = parser.parse_args()
     if args.size < 4 or args.min_weight < 1:
         parser.error("Use at least four neurons and a positive synapse threshold")
 
-    candidates = read_graph(args.annotations, args.weights, args.min_weight, args.sorted_prefix)
+    classes = tuple(args.neuron_classes or ("CX",))
+    candidates = read_graph(args.annotations, args.weights, args.min_weight, args.sorted_prefix, classes)
     graph = select_recurrent(candidates, args.size)
     rewired = rewire(graph, args.rewire_seed)
     neuron_ids = sorted(graph.nodes)
@@ -123,7 +127,7 @@ def main():
         "dataset": "MaleCNS v1.0",
         "license": "CC BY (see https://male-cns.janelia.org/download/)",
         "sources": [ROOT + ANNOTATIONS, ROOT + WEIGHTS],
-        "selection": "Traced CX class; strongest reciprocal pair, then max total weight with "
+        "selection": f"Traced {', '.join(classes)} class; strongest reciprocal pair, then max total weight with "
                      "incoming and outgoing links to the current subset; ties by ascending body ID",
         "min_synapses": args.min_weight,
         "sorted_prefix": args.sorted_prefix,

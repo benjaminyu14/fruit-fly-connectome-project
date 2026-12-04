@@ -65,6 +65,24 @@ python -m fly_doorkey.direct_report --output study/direct-6x6/rebuilt-results
 
 The evaluation phase uses the original 5×5 policies under `runs/replication/`. Run the earlier replication first if those policies are missing. This study saves its raw logs, policies, and evaluation traces under `runs/direct-6x6/`.
 
+## Test a second MaleCNS subgraph
+
+The [second-subgraph protocol](study/second-subgraph/protocol.md) repeats the direct 6×6 study at 256 units with a mushroom-body-associated mask and its own rewires. Its held-out evaluation also runs the saved 256-unit central-complex and GRU reference policies on the same fresh seeds.
+
+```sh
+python -m fly_doorkey.subgraph_study train --jobs 8
+python -m fly_doorkey.subgraph_study evaluate --jobs 8
+python -m fly_doorkey.subgraph_report --output study/second-subgraph/rebuilt-results
+```
+
+To rebuild the included mushroom-body manifest from the same local data files, run:
+
+```sh
+python -m fly_doorkey.graph --size 256 --sorted-prefix --weights data/weights-prefix.feather \
+  --neuron-class Kenyon_Cell --neuron-class MBON --neuron-class DAN --output data/mb-rebuilt.json
+cmp data/mb-rebuilt.json graphs/malecns-mb256.json
+```
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.

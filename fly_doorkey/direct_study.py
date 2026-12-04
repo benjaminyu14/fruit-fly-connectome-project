@@ -20,8 +20,8 @@ DEFAULT_ROOT = Path("runs/direct-6x6")
 TRANSFER_ROOT = Path("runs/replication")
 
 
-def cells():
-    return [(width, agent, seed) for width in GRAPHS for seed in SEEDS for agent in MAIN_AGENTS]
+def cells(graphs=GRAPHS, agents=MAIN_AGENTS):
+    return [(width, agent, seed) for width in graphs for seed in SEEDS for agent in agents]
 
 
 def direct_dir(root, width, agent, seed):
@@ -51,7 +51,7 @@ def prepare_graphs(root):
         prepare_rewires(directory, graph_path)
 
 
-def train(root, width, agent, seed):
+def train(root, width, agent, seed, graph_path=None):
     args = [
         "train", "--env", ENV, "--agent", agent, "--seed", str(seed), "--steps", str(BUDGET),
         "--eval-every", str(INTERVAL), "--episodes", str(VALIDATION_EPISODES),
@@ -60,7 +60,7 @@ def train(root, width, agent, seed):
         "--hidden-size", str(width),
     ]
     if agent == "fly":
-        args += ["--graph", str(GRAPHS[width])]
+        args += ["--graph", str(graph_path or GRAPHS[width])]
     if agent == "rewire":
         swap_seed = SWAP_SEEDS[SEEDS.index(seed)]
         args += ["--graph", str(root / str(width) / f"rewire-{swap_seed}.json")]
@@ -88,10 +88,10 @@ def final_policy_hashes(targets):
     return hashes
 
 
-def evaluate(root, source, output):
+def evaluate(root, source, output, test_start=TEST_START):
     args = [
         "evaluate", "--policy", str(source / "policy.zip"), "--episodes", str(HELD_OUT_EPISODES),
-        "--seed-start", str(TEST_START), "--env", ENV,
+        "--seed-start", str(test_start), "--env", ENV,
     ]
     command(root, output, args, evaluation_complete)
 
