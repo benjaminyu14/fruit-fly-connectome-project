@@ -113,6 +113,18 @@ python -m fly_doorkey.grid_scaling_report --output study/grid-scaling/rebuilt-re
 
 The runner uses the 256-unit reference policies and control graphs in `runs/direct-6x6/`. It saves new runs and raw evaluation traces under `runs/grid-scaling/`.
 
+## Test transfer to an adjacent grid size
+
+The [adjacent-grid protocol](study/adjacent-grid/protocol.md) compares frozen 6×6 and 7×7 policies with direct training on the next larger grid. The runner completes the five-seed design, chooses the recorded extension from 8×8 validation, and evaluates every frozen policy on a fresh matched test set.
+
+```sh
+python -m fly_doorkey.adjacent_study train --jobs 8
+python -m fly_doorkey.adjacent_study evaluate --jobs 8
+python -m fly_doorkey.adjacent_report --output study/adjacent-grid/rebuilt-results
+```
+
+It uses archived runs from `runs/direct-6x6/` and `runs/grid-scaling/` and saves new runs under `runs/adjacent-grid/`.
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.

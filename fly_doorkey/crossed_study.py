@@ -54,7 +54,7 @@ def evaluation_targets(root):
                root / "held-out" / family / run_name(swap, seed))
 
 
-def graph_hashes(families=FAMILIES):
+def graph_hashes(families=FAMILIES, swaps=SWAPS):
     hashes = {}
     for family in families:
         fly_path = graph_path(family, None)
@@ -63,7 +63,7 @@ def graph_hashes(families=FAMILIES):
         fly_edges = set(map(tuple, fly["fly_edges"]))
         degrees = [Counter(edge[i] for edge in fly_edges) for i in (0, 1)]
         seen = {frozenset(fly_edges)}
-        for swap in SWAPS:
+        for swap in swaps:
             path = graph_path(family, swap)
             manifest = json.loads(path.read_text())
             edges = manifest["rewired_edges"]

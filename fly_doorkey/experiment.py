@@ -51,11 +51,12 @@ def validate(env, episodes, model=None, seed_start=VALIDATION_START, determinist
 
 
 class Metrics(BaseCallback):
-    def __init__(self, env, output, episodes, every, seed_start):
+    def __init__(self, env, output, episodes, every, seed_start, save_at=()):
         super().__init__()
         self.env, self.output = env, output
         self.episodes, self.every = episodes, every
         self.seed_start = seed_start
+        self.save_at = save_at
         self.last_step = -1
 
     def record(self):
@@ -72,6 +73,8 @@ class Metrics(BaseCallback):
                 writer.writeheader()
             writer.writerow(metrics)
         (self.output / f"validation-{step}.json").write_text(json.dumps(rows, indent=2))
+        if step in self.save_at:
+            self.model.save(self.output / f"policy-{step}")
         print(json.dumps(metrics), flush=True)
         self.last_step = step
 
@@ -108,6 +111,9 @@ def save_demo(env_id, output, rows, **env_kwargs):
 def train(args):
     if args.steps < 1 or args.eval_every < 1 or args.episodes < 1:
         raise ValueError("Steps, evaluation interval, and episode count must be positive")
+    if any(step <= 0 or step >= args.steps or step % args.eval_every or step % 1024
+           for step in args.save_at):
+        raise ValueError("Saved policies must be at intermediate validation and rollout boundaries")
     bonuses = (args.novelty, args.key_bonus, args.door_bonus)
     if not all(np.isfinite(bonus) and bonus >= 0 for bonus in bonuses):
         raise ValueError("Reward bonuses must be finite and nonnegative")
@@ -158,7 +164,8 @@ def train(args):
         }
         (args.output / "config.json").write_text(json.dumps(config, default=str, indent=2))
         metrics = Metrics(
-            validation, args.output, args.episodes, args.eval_every, args.validation_seed_start
+            validation, args.output, args.episodes, args.eval_every, args.validation_seed_start,
+            args.save_at,
         )
         model.learn(total_timesteps=args.steps, callback=metrics)
         model.save(args.output / "policy")
@@ -193,6 +200,7 @@ def main():
     training.add_argument("--steps", type=int, default=65536)
     training.add_argument("--eval-every", type=int, default=8192)
     training.add_argument("--validation-seed-start", type=int, default=VALIDATION_START)
+    training.add_argument("--save-at", type=int, action="append", default=[])
     training.add_argument("--hidden-size", type=int)
     training.add_argument("--device", default="cpu")
     for bonus in ("novelty", "key-bonus", "door-bonus"):
