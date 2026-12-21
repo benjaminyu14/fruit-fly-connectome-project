@@ -101,6 +101,8 @@ The runner uses the earlier graphs and frozen policies in `runs/direct-6x6/` and
 
 ## Sweep larger DoorKey grids
 
+[Grid-size results and failure diagnostics](study/grid-scaling/results/README.md)
+
 The [grid-size protocol](study/grid-scaling/protocol.md) compares direct training on 7×7, 10×10, and 20×20 with the existing 6×6 reference. It keeps the policy widths, PPO settings, training budget, local observations, and episode cap fixed. A full-grid planner checks every evaluation layout against the episode cap.
 
 ```sh

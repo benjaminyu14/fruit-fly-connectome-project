@@ -54,9 +54,9 @@ def evaluation_targets(root):
                root / "held-out" / family / run_name(swap, seed))
 
 
-def graph_hashes():
+def graph_hashes(families=FAMILIES):
     hashes = {}
-    for family in FAMILIES:
+    for family in families:
         fly_path = graph_path(family, None)
         fly = json.loads(fly_path.read_text())
         hashes[f"{family}/fly"] = hashlib.sha256(fly_path.read_bytes()).hexdigest()

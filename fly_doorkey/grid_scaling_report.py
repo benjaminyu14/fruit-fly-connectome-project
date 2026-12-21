@@ -12,6 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
+from .crossed_study import graph_hashes
 from .direct_report import counts
 from .direct_study import ENV
 from .grid_scaling import (
@@ -22,9 +23,12 @@ from .study import BUDGET, MAIN_AGENTS
 from .study_report import COLORS, LABELS, read_episodes, read_json, save_table
 
 EVENTS = ("picked_up_key", "opened_door", "success")
+CURVE_STYLES = {"fly": ("o", "-"), "rewire": ("s", "--"), "gru": ("^", "-.")}
 
 
 def audit(root):
+    if read_json(root / "graphs.json") != graph_hashes(("cx",)):
+        raise ValueError("Frozen graph hashes differ")
     if read_json(root / "held-out-policies.json") != final_hashes(root):
         raise ValueError("Frozen policy hashes differ")
     with (root / "oracle.csv").open() as stream:
@@ -119,7 +123,8 @@ def plot(output, rows, validation):
     for ax, event, title in zip(axes, EVENTS, ("Picked up the key", "Opened the door", "Reached the goal"), strict=True):
         for agent in MAIN_AGENTS:
             points = [r[event] / r["episodes"] for r in rows if r["agent"] == agent]
-            ax.plot(range(len(SIZES)), points, "o-", label=LABELS[agent],
+            marker, line = CURVE_STYLES[agent]
+            ax.plot(range(len(SIZES)), points, label=LABELS[agent], marker=marker, linestyle=line,
                     color=COLORS[agent], linewidth=2, markersize=5)
         ax.set(title=title, xlabel="Training and test grid size", ylim=(-.04, 1.04))
         ax.set_xticks(range(len(SIZES)), [f"{s}×{s}" for s in SIZES])
@@ -136,7 +141,9 @@ def plot(output, rows, validation):
             points = [mean(r["success"] / r["episodes"] for r in validation
                            if (r["size"], r["agent"], r["steps"]) == (size, agent, step))
                       for step in CHECKPOINTS]
-            ax.plot([step / 1000 for step in CHECKPOINTS], points, "o-", label=LABELS[agent],
+            marker, line = CURVE_STYLES[agent]
+            ax.plot([step / 1000 for step in CHECKPOINTS], points, label=LABELS[agent],
+                    marker=marker, linestyle=line,
                     color=COLORS[agent], linewidth=2, markersize=5)
         ax.set(title=f"{size}×{size} DoorKey", xlabel="Training steps (thousands)", ylim=(-.04, 1.04))
         ax.yaxis.set_major_formatter(PercentFormatter(1))

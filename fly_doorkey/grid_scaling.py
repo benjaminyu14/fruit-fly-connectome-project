@@ -176,7 +176,7 @@ def main():
     root = args.root.resolve()
     (root / "logs").mkdir(parents=True, exist_ok=True)
     (root / ".matplotlib").mkdir(exist_ok=True)
-    freeze(root / "graphs.json", {k: v for k, v in graph_hashes().items() if k.startswith("cx/")})
+    freeze(root / "graphs.json", graph_hashes(("cx",)))
     certify_layouts(root)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         if args.phase == "train":
