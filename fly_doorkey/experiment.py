@@ -89,9 +89,9 @@ class Metrics(BaseCallback):
         self.record()
 
 
-def save_demo(env_id, output, rows):
+def save_demo(env_id, output, rows, **env_kwargs):
     example = next((row for row in rows if row["success"]), rows[0])
-    env = make_env(env_id, render_mode="rgb_array")
+    env = make_env(env_id, render_mode="rgb_array", **env_kwargs)
     try:
         env.reset(seed=example["seed"])
         frames = [Image.fromarray(env.render())]
@@ -128,17 +128,18 @@ def train(args):
     args.output.mkdir(parents=True, exist_ok=False)
     if args.graph is not None:
         (args.output / "graph.json").write_text(args.graph.read_text())
+    env_kwargs = environment_kwargs(args)
     env = make_vec_env(
         partial(
             make_env, args.env, novelty=args.novelty, key_bonus=args.key_bonus,
-            door_bonus=args.door_bonus,
+            door_bonus=args.door_bonus, **env_kwargs,
         ),
         n_envs=8,
         seed=args.seed,
         monitor_kwargs={"info_keywords": (*MILESTONES, "task_return")},
         monitor_dir=str(args.output),
     )
-    validation = make_env(args.env)
+    validation = make_env(args.env, **env_kwargs)
     try:
         model = RecurrentPPO(
             Policy, env, n_steps=128, batch_size=256, n_epochs=4, ent_coef=0.01,
@@ -162,10 +163,16 @@ def train(args):
         model.learn(total_timesteps=args.steps, callback=metrics)
         model.save(args.output / "policy")
         rows = json.loads((args.output / f"validation-{metrics.last_step}.json").read_text())
-        save_demo(args.env, args.output, rows)
+        if not args.skip_demo:
+            save_demo(args.env, args.output, rows, **env_kwargs)
     finally:
         validation.close()
         env.close()
+
+
+def environment_kwargs(args):
+    return {key: value for key, value in (("size", args.grid_size), ("max_steps", args.max_steps))
+            if value is not None}
 
 
 def main():
@@ -176,6 +183,9 @@ def main():
         command.add_argument("--env", default=DEFAULT_ENV)
         command.add_argument("--output", type=Path, required=True)
         command.add_argument("--episodes", type=int, default=32)
+        command.add_argument("--grid-size", type=int)
+        command.add_argument("--max-steps", type=int)
+        command.add_argument("--skip-demo", action="store_true")
     training = commands.choices["train"]
     training.add_argument("--agent", choices=("gru", "fly", "rewire"), default="gru")
     training.add_argument("--graph", type=Path)
@@ -209,12 +219,14 @@ def main():
         deterministic = not args.sample
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "config.json").write_text(json.dumps(vars(args), default=str, indent=2))
-    env = make_env(args.env)
+    env_kwargs = environment_kwargs(args)
+    env = make_env(args.env, **env_kwargs)
     try:
         rows = validate(env, args.episodes, model, seed_start, deterministic)
         (args.output / "episodes.json").write_text(json.dumps(rows, indent=2))
         print({name: sum(row[name] for row in rows) for name in MILESTONES})
-        save_demo(args.env, args.output, rows)
+        if not args.skip_demo:
+            save_demo(args.env, args.output, rows, **env_kwargs)
     finally:
         env.close()
 

@@ -99,6 +99,18 @@ python -m fly_doorkey.crossed_report --output study/crossed-rewires/rebuilt-resu
 
 The runner uses the earlier graphs and frozen policies in `runs/direct-6x6/` and `runs/second-subgraph/` and writes the new runs under `runs/crossed-rewires/`.
 
+## Sweep larger DoorKey grids
+
+The [grid-size protocol](study/grid-scaling/protocol.md) compares direct training on 7×7, 10×10, and 20×20 with the existing 6×6 reference. It keeps the policy widths, PPO settings, training budget, local observations, and episode cap fixed. A full-grid planner checks every evaluation layout against the episode cap.
+
+```sh
+python -m fly_doorkey.grid_scaling train --jobs 8
+python -m fly_doorkey.grid_scaling evaluate --jobs 8
+python -m fly_doorkey.grid_scaling_report --output study/grid-scaling/rebuilt-results
+```
+
+The runner uses the 256-unit reference policies and control graphs in `runs/direct-6x6/`. It saves new runs and raw evaluation traces under `runs/grid-scaling/`.
+
 ## Rebuild the graph
 
 The included manifest records original body IDs, edge indices and synapse counts, the rewire seed, and connectivity statistics. Every edge is listed from presynaptic source to postsynaptic target. The extraction uses traced neurons labeled `CX`. It starts with the strongest reciprocal pair and adds the most strongly connected candidate with both an incoming and an outgoing link to the current subset. This keeps the selected graph strongly connected. Self-loops are excluded. A directed edge-swap control preserves in-degree and out-degree for every neuron.
