@@ -115,6 +115,8 @@ The runner uses the 256-unit reference policies and control graphs in `runs/dire
 
 ## Test transfer to an adjacent grid size
 
+[Adjacent-grid transfer and 9×9 results](study/adjacent-grid/results/README.md)
+
 The [adjacent-grid protocol](study/adjacent-grid/protocol.md) compares frozen 6×6 and 7×7 policies with direct training on the next larger grid. The runner completes the five-seed design, chooses the recorded extension from 8×8 validation, and evaluates every frozen policy on a fresh matched test set.
 
 ```sh

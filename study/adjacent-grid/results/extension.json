@@ -1,0 +1,10 @@
+{
+  "final_8x8_validation_successes": {
+    "fly": 15,
+    "rewire": 3,
+    "gru": 24
+  },
+  "validation_episodes_per_agent": 80,
+  "threshold_successes": 8,
+  "extension": "9x9"
+}
